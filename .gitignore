@@ -1,0 +1,33 @@
+.DS_Store
+
+# Python/editor artifacts
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+
+# Apple build, signing, and diagnostic artifacts
+*.app/
+*.dylib
+*.ipa
+*.ipsw
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+*.pem
+*.key
+*.ips
+*.log
+
+# IDA databases and sidecars
+*.i64
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+
+# Generated build files and download cache
+/tmp/
+/cache/

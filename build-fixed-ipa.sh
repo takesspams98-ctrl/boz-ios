@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 script_dir=$(cd "$(dirname "$0")" && pwd)
 source_ipa="$1"
 
@@ -14,6 +16,12 @@ firmware_path="$script_dir/cache/iPhone_4.7_11.4.1_15G77_Restore.ipsw"
 library_path="$script_dir/cache/libstdc++.6.dylib"
 output_ipa="$script_dir/boz-v1.3.5-mp.ipa"
 server_host='boz-online.xubi.org'
+minimum_ios_version='12.0'
+linked_ios_sdk_version='13.0'
+microphone_usage_description='The game may use the microphone for voice communication during multiplayer.'
+launch_storyboard_source="$script_dir/assets/LaunchScreen.storyboard"
+fullscreen_fix_source="$script_dir/src/BOZFullscreenFix.m"
+fullscreen_fix_install_name='@executable_path/Frameworks/BOZFullscreenFix.dylib'
 
 staging_dir="$script_dir/tmp"
 rm -rf -- "$staging_dir"
@@ -102,8 +110,34 @@ chmod 755 "$app_dir/Frameworks/libstdc++.6.dylib"
 install_name_tool -change /usr/lib/libstdc++.6.dylib \
     @executable_path/Frameworks/libstdc++.6.dylib "$executable_path"
 
+xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min="$minimum_ios_version" \
+    -fobjc-arc -Os -dynamiclib \
+    -framework CoreGraphics -framework Foundation -framework UIKit \
+    -Wl,-dead_strip -Wl,-install_name,"$fullscreen_fix_install_name" \
+    -o "$app_dir/Frameworks/BOZFullscreenFix.dylib" \
+    "$fullscreen_fix_source"
+python3 "$script_dir/tools/macho_add_dylib.py" \
+    "$executable_path" "$fullscreen_fix_install_name"
+python3 "$script_dir/tools/macho_set_ios_version.py" "$executable_path" \
+    --minimum "$minimum_ios_version" --sdk "$linked_ios_sdk_version"
+
+xcrun ibtool --compile "$app_dir/LaunchScreen.storyboardc" \
+    "$launch_storyboard_source" \
+    --target-device iphone \
+    --target-device ipad \
+    --minimum-deployment-target "$minimum_ios_version"
+plutil -replace UILaunchStoryboardName -string LaunchScreen \
+    "$app_dir/Info.plist"
+plutil -replace MinimumOSVersion -string "$minimum_ios_version" \
+    "$app_dir/Info.plist"
+plutil -insert NSMicrophoneUsageDescription -string "$microphone_usage_description" \
+    "$app_dir/Info.plist"
+plutil -remove CFBundleResourceSpecification \
+    "$app_dir/Info.plist"
+
 rm -rf -- "$app_dir/_CodeSignature"
 rm -f -- "$app_dir/CodeResources"
+rm -f -- "$app_dir/ResourceRules.plist"
 find "$staging_dir/package" \( -name .DS_Store -o -name '._*' \) -delete
 
 rm -f -- "$output_ipa"

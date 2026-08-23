@@ -17,9 +17,9 @@ bash build-fixed-ipa.sh boz-v1.3.5.ipa
 **Output**: boz-v1.3.5-mp.ipa
 
 The rebuilt app opts into native modern iPhone screen sizes. The game world and
-noncritical visuals render edge-to-edge, while Marmalade's IwUI root is arranged
-inside UIKit's safe area so the Dynamic Island, camera housing, rounded corners,
-and Home indicator do not cover HUD elements or visible touch controls.
+Marmalade's IwUI root both use the full physical display, so screen-space effects
+also render edge-to-edge. Safe-area insets are intentionally not applied, which
+means HUD elements and touch controls may overlap display cutouts or rounded edges.
 
 The main BOZ executable is marked as linked against the iOS 13 SDK while keeping
 iOS 12 as its minimum OS version. iOS 13-linked apps are presented at the native

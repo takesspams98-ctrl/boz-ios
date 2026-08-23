@@ -158,27 +158,8 @@ static void BOZArrangeIwUIRoot(void *view, bool force)
         return;
     }
 
-    int32_t left = BOZScaleInset(
-        displayWidth,
-        atomic_load_explicit(&g_safeLeftPPM, memory_order_relaxed));
-    int32_t top = BOZScaleInset(
-        displayHeight,
-        atomic_load_explicit(&g_safeTopPPM, memory_order_relaxed));
-    int32_t right = BOZScaleInset(
-        displayWidth,
-        atomic_load_explicit(&g_safeRightPPM, memory_order_relaxed));
-    int32_t bottom = BOZScaleInset(
-        displayHeight,
-        atomic_load_explicit(&g_safeBottomPPM, memory_order_relaxed));
-
-    BOZIwVec2 position = { left, top };
-    BOZIwVec2 size = {
-        displayWidth - left - right,
-        displayHeight - top - bottom,
-    };
-    if (size.x <= 0 || size.y <= 0) {
-        return;
-    }
+    BOZIwVec2 position = { 0, 0 };
+    BOZIwVec2 size = { displayWidth, displayHeight };
 
     void *rootElement = (void *)((uint8_t *)view + kBOZIwUIViewRootOffset);
     arrange(rootElement, &position, &size);
@@ -196,7 +177,7 @@ static void BOZArrangeIwUIRoot(void *view, bool force)
         g_lastLoggedDisplayHeight = displayHeight;
         g_lastLoggedPosition = position;
         g_lastLoggedSize = size;
-        NSLog(@"[BOZFullscreenFix] full-bleed=%dx%d safe-ui={{%d,%d},{%d,%d}}",
+        NSLog(@"[BOZFullscreenFix] full-bleed=%dx%d full-ui={{%d,%d},{%d,%d}}",
               displayWidth, displayHeight, position.x, position.y, size.x, size.y);
     }
 }

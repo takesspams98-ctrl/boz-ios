@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install --formula blacktop/tap/ipsw
       - run: curl -L "${{ github.event.inputs.ipa_url }}" -o boz-v1.3.5.ipa
-      - run: sed -i '' 's/b7eba04a7ccf957a7530e65164b33f6cb7151827160de37ff11b775f6cef332d/c1bf379944c1cd12dcb35f7d1e60bc844fb5aee103d40ab8ddc0ce4da94976f0/g' build-fixed-ipa.sh
+      
 
       - run: bash build-fixed-ipa.sh boz-v1.3.5.ipa
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,23 @@
+name: Build Patched BOZ IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: 'https://archive.org/download/call-of-duty-waw-blackops-zombies-stirketeam-ios/Call%20of%20Duty%20Black%20Ops%20Zombies/Call%20of%20Duty%20Black%20Ops%20Zombies%20v1.3.5%20%28IOS%205.1.1%2B%29%20%5B32-Bit%20and%2064-Bit%20Compatible%20-%20A5%20Devices%20Minimum%5D.ipa'
+        default: 'https://archive.org'
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --formula blacktop/tap/ipsw
+      - run: curl -L "${{ github.event.inputs.ipa_url }}" -o boz-v1.3.5.ipa
+      - run: bash build-fixed-ipa.sh boz-v1.3.5.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boz-v1.3.5-mp
+          path: boz-v1.3.5-mp.ipa
